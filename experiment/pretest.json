@@ -1,0 +1,99 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "number":1,
+      "question": "In a single-bus CPU organization, how many registers can place their data onto the internal bus at the same time?",
+      "answers": {
+        "a": "At most 1 register",
+        "b": "Exactly 2 registers",
+        "c": "All general-purpose registers",
+        "d": "Any number of registers"
+      },
+      "explanations": {
+        "a": "Correct! A single shared bus can carry only one data value at a time; enabling multiple outputs causes bus contention.",
+        "b": "Incorrect Enabling two outputs simultaneously causes bus contention.",
+        "c": "Incorrect Only one output signal may be active per clock cycle.",
+        "d": "Incorrect Multiple simultaneous outputs corrupt the data on the shared bus."
+      },
+      "correctAnswer": "a",
+      "difficulty": "beginner"
+    },
+
+    {
+      "number":2,
+      "question": "Which register holds the memory address of the next instruction to be fetched?",
+      "answers": {
+        "a": "IR (Instruction Register)",
+        "b": "MDR (Memory Data Register)",
+        "c": "PC (Program Counter)",
+        "d": "Y (Temporary Register)"
+      },
+      "explanations": {
+        "a": "Incorrect IR holds the currently fetched instruction, not the next instruction's address.",
+        "b": " Incorrect MDR holds the data read from or written to memory.",
+        "c": "Correct! The Program Counter (PC) always points to the address of the next instruction.",
+        "d": "Incorrect Y is a temporary register used to hold one ALU operand."
+      },
+      "correctAnswer": "c",
+      "difficulty": "intermediate"
+    },
+
+    {
+      "number":3,
+      "question": "Why are temporary registers Y and Z required in a single-bus ALU datapath?",
+      "answers": {
+        "a": "To increase the clock frequency of the CPU",
+        "b": "To hold one operand (Y) and the ALU result (Z) because the bus carries only one value at a time",
+        "c": "To replace the general-purpose registers R0–R3",
+        "d": "To store permanent program instructions"
+      },
+      "explanations": {
+        "a": "Incorrect Y and Z are structural requirements for single-bus ALU operations, not clock-speed boosters.",
+        "b": "Correct! Since the single bus can supply only one operand at a time, Y latches the first operand and Z latches the ALU output.",
+        "c": "Incorrect Y and Z are temporary internal registers, not replacements for R0–R3.",
+        "d": "Incorrect Program instructions are stored in main memory and fetched into IR."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+
+    {
+      "number":4,
+      "question": "Which control signals must be activated to transfer the contents of register R1 into register R2 (R2 <- [R1]) in one step?",
+      "answers": {
+        "a": "R1_in and R2_out",
+        "b": "R1_out and R2_in",
+        "c": "R1_out and R2_out",
+        "d": "R1_in and R2_in"
+      },
+      "explanations": {
+        "a": "Incorrect This would transfer from R2 to R1, not R1 to R2.",
+        "b": "Correct! R1_out places R1's value onto the bus, and R2_in latches it into R2.",
+        "c": "Incorrect Activating two *_out signals causes bus contention.",
+        "d": "Incorrect With no *_out signal active, no register drives the bus."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+
+    {
+      "number":5,
+      "question": "Which register holds the data that has just been read from main memory during a Memory Read operation?",
+      "answers": {
+        "a": "MAR",
+        "b": "PC",
+        "c": "MDR",
+        "d": "Z"
+      },
+      "explanations": {
+        "a": "Incorrect MAR holds the memory address, not the data.",
+        "b": "Incorrect PC holds the instruction address.",
+        "c": "Correct! The Memory Data Register (MDR) buffers data transferred to and from main memory.",
+        "d": "Incorrect Z holds the output of the ALU."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "version": 2.0,
+  "questions": [
+    {
+      "number":1,
+      "question": "In Exercise 2 (R2 <- [R0] + [R1]), why must R0 be loaded into Y in Step 1 before R1 is placed on the bus in Step 2?",
+      "answers": {
+        "a": "Because R0 cannot be read by the ALU directly",
+        "b": "Because the single internal bus can carry only one operand at a time",
+        "c": "Because Y is faster than R0",
+        "d": "Because R1 must always be added first"
+      },
+      "explanations": {
+        "a": "Incorrect R0 can be placed on the bus, but the bus can only hold one value per cycle.",
+        "b": "Correct! Y latches the first operand so the bus is free in the next cycle for R1.",
+        "c": "Incorrect Y is a temporary latch, not a speed optimization.",
+        "d": "Incorrect Addition is commutative; the order is due to single-bus constraints."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+
+    {
+      "number":2,
+      "question": "What happens in the simulator if you activate both R0_out and R1_out in the same clock cycle?",
+      "answers": {
+        "a": "The bus carries the sum of R0 and R1",
+        "b": "Bus contention occurs and the simulator blocks execution",
+        "c": "R0 overwrites R1",
+        "d": "The ALU automatically selects R0"
+      },
+      "explanations": {
+        "a": "Incorrect Two outputs on a shared bus do not add; they collide.",
+        "b": "Correct! Enabling more than one *_out signal causes bus contention, an illegal control combination.",
+        "c": "Incorrect Neither register is an input; both are trying to drive the bus.",
+        "d": "Incorrect The ALU does not arbitrate bus contention."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+
+    {
+      "number":3,
+      "question": "During Exercise 3 (R3 <- M[[PC]]), which register receives the memory address from PC in Step 1?",
+      "answers": {
+        "a": "MDR",
+        "b": "IR",
+        "c": "MAR",
+        "d": "Z"
+      },
+      "explanations": {
+        "a": "Incorrect MDR holds data, not the memory address.",
+        "b": "Incorrect IR holds the instruction.",
+        "c": "Correct! MAR (Memory Address Register) must hold the address before Memory Read is activated.",
+        "d": "Incorrect Z holds ALU output."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+
+    {
+      "number":4,
+      "question": "Why is activating both Read and MDR_in in the same clock cycle an illegal control combination?",
+      "answers": {
+        "a": "Read already writes memory data into MDR, conflicting with MDR_in latching from the bus",
+        "b": "MDR cannot be read by the bus",
+        "c": "Read only works with MAR_out",
+        "d": "MDR_in is only used for ALU operations"
+      },
+      "explanations": {
+        "a": "Correct! Two sources (Memory and the Internal Bus) would attempt to write to MDR simultaneously.",
+        "b": "Incorrect MDR can drive the bus via MDR_out.",
+        "c": "Incorrect Read uses MAR's stored value directly.",
+        "d": "Incorrect MDR_in is used to load MDR from the bus, e.g., before a Memory Write."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+
+    {
+      "number":5,
+      "question": "Which sequence of control signals completes Step 3 of Exercise 2 (transferring the ALU result from Z into R2)?",
+      "answers": {
+        "a": "Z_in, R2_out",
+        "b": "Z_out, R2_in",
+        "c": "Y_out, R2_in",
+        "d": "R2_out, Z_in"
+      },
+
+      "explanations": {
+        "a": "Incorrect This would transfer from R2 to Z.",
+        "b": "Correct! Z_out places the ALU result on the bus, and R2_in latches it into R2.",
+        "c": "Incorrect Y holds the first operand, not the ALU result.",
+        "d": "Incorrect This would overwrite Z with R2."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    }
+  ]
+}
