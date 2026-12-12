@@ -1,0 +1,313 @@
+/* CPU Datapath & Register Organization Simulator Styles */
+:root {
+  --sim-blue: #2088d8;
+  --sim-blue-dark: #0a3d91;
+  --sim-orange: #f15f05;
+  --sim-border: #d0d7de;
+  --sim-bg: #ffffff;
+  --sim-panel: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: var(--sim-bg);
+  color: #222222;
+  font-size: 14px;
+}
+
+.sim-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--sim-orange);
+  margin-bottom: 14px;
+}
+
+.sim-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--sim-blue-dark);
+}
+
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-toolbar select {
+  padding: 6px 10px;
+  border: 1px solid #b8c2cc;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.btn {
+  border: none;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ffffff;
+  background-color: var(--sim-blue);
+  transition: background-color 0.15s ease;
+}
+
+.btn:hover {
+  background-color: #176db0;
+}
+
+.btn-danger {
+  background-color: #d9534f;
+}
+
+.btn-danger:hover {
+  background-color: #c9302c;
+}
+
+.btn-secondary {
+  background-color: #555555;
+}
+
+.btn-secondary:hover {
+  background-color: #3d3d3d;
+}
+
+/* Exercise Banner */
+.exercise-banner {
+  background-color: #eef5ff;
+  border: 1px solid #b6d4fe;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exercise-banner.completed {
+  background-color: #e6f4ea;
+  border-color: #a8dab5;
+  color: #137333;
+}
+
+/* Alert Box */
+.alert-box {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.alert-box.error {
+  background-color: #fce8e6;
+  border: 1px solid #f6aea9;
+  color: #c5221f;
+}
+
+.alert-box.success {
+  background-color: #e6f4ea;
+  border: 1px solid #a8dab5;
+  color: #137333;
+}
+
+/* Main Grid */
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  border: 1px solid var(--sim-border);
+  border-radius: 8px;
+  padding: 14px;
+  background-color: #ffffff;
+}
+
+.panel h3 {
+  margin: 0 0 10px 0;
+  font-size: 15px;
+  color: var(--sim-blue-dark);
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 6px;
+}
+
+/* Datapath & Bus */
+.bus-bar {
+  background-color: #e2e8f0;
+  border: 2px solid #64748b;
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: 700;
+  margin: 10px 0;
+  font-family: Consolas, monospace;
+}
+
+.bus-bar.active {
+  background-color: #fff3cd;
+  border-color: var(--sim-orange);
+  color: #9a3412;
+}
+
+.reg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 8px;
+}
+
+.reg-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px;
+  background-color: var(--sim-panel);
+  text-align: center;
+}
+
+.reg-card.updated {
+  border-color: #16a34a;
+  background-color: #dcfce7;
+}
+
+.reg-card.driving {
+  border-color: var(--sim-orange);
+  background-color: #ffedd5;
+}
+
+.reg-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--sim-blue-dark);
+}
+
+.reg-val {
+  font-family: Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 4px 0 2px 0;
+}
+
+.reg-hex {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.alu-box {
+  margin-top: 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background-color: #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+
+/* Control Signals */
+.ctrl-group {
+  margin-bottom: 12px;
+}
+
+.ctrl-group-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #334155;
+}
+
+.ctrl-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ctrl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  cursor: pointer;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  user-select: none;
+}
+
+.ctrl-pill input {
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Memory & Log */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+table.mem-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+
+table.mem-table th,
+table.mem-table td {
+  border: 1px solid #cbd5e1;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+table.mem-table th {
+  background-color: var(--sim-blue-dark);
+  color: #ffffff;
+}
+
+.log-list {
+  max-height: 190px;
+  overflow-y: auto;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.log-entry {
+  padding: 4px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.log-entry:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
+  .sim-grid,
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
