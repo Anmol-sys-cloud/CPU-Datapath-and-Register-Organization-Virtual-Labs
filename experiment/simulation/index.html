@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Datapath &amp; Register Organization Simulator</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="sim-header">
+    <h2>Single-Bus CPU Datapath Simulator</h2>
+    <div class="sim-toolbar">
+      <label for="exercise-select"><strong>Mode / Exercise:</strong></label>
+      <select id="exercise-select">
+        <option value="ex1">Exercise 1: Register Transfer (R2 &lt;- [R1])</option>
+        <option value="ex2">Exercise 2: ALU Addition (R2 &lt;- [R0] + [R1])</option>
+        <option value="ex3">Exercise 3: Memory Read (R3 &lt;- M[[PC]])</option>
+        <option value="free">Free Exploration Mode</option>
+      </select>
+      <button id="exec-btn" class="btn">Execute Step</button>
+      <button id="clear-sig-btn" class="btn btn-secondary">Clear Signals</button>
+      <button id="reset-btn" class="btn btn-danger">Reset</button>
+    </div>
+  </div>
+
+  <div id="exercise-banner" class="exercise-banner"></div>
+  <div id="alert-box" class="alert-box" hidden></div>
+
+  <div class="sim-grid">
+    <!-- Left: CPU Datapath & Registers -->
+    <section class="panel">
+      <h3>CPU Registers &amp; Single Internal Bus</h3>
+      <div id="reg-grid-top" class="reg-grid"></div>
+
+      <div id="bus-bar" class="bus-bar">
+        Internal Bus: IDLE (No active output)
+      </div>
+
+      <div id="reg-grid-bottom" class="reg-grid"></div>
+
+      <div class="alu-box">
+        <span><strong>ALU:</strong> Y (<span id="alu-y-val">0</span>) &amp; Bus (<span id="alu-bus-val">-</span>)</span>
+        <span><strong>Op:</strong> <span id="alu-op-display">PASS</span></span>
+        <span><strong>Out &rarr; Z:</strong> <span id="alu-res-display">0</span></span>
+      </div>
+    </section>
+
+    <!-- Right: Control Signals -->
+    <section class="panel">
+      <h3>Control Signals (Micro-operation)</h3>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">Bus Output Signals (*out) &mdash; Select at most ONE</div>
+        <div id="out-signals" class="ctrl-pills"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">Bus Input Signals (*in) &mdash; Select one or more</div>
+        <div id="in-signals" class="ctrl-pills"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">ALU Operation</div>
+        <select id="alu-op-select" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
+          <option value="PASS">PASS (Z &lt;- Bus)</option>
+          <option value="ADD">ADD (Z &lt;- Y + Bus)</option>
+          <option value="SUB">SUB (Z &lt;- Y - Bus)</option>
+          <option value="AND">AND (Z &lt;- Y &amp; Bus)</option>
+          <option value="OR">OR (Z &lt;- Y | Bus)</option>
+          <option value="INC">INC (Z &lt;- Bus + 1)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">Memory Control Signals</div>
+        <div class="ctrl-pills">
+          <label class="ctrl-pill"><input type="checkbox" id="sig-read" /> Read (MDR &lt;- M[MAR])</label>
+          <label class="ctrl-pill"><input type="checkbox" id="sig-write" /> Write (M[MAR] &lt;- MDR)</label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom: Memory & Execution Log -->
+  <div class="bottom-grid">
+    <section class="panel">
+      <h3>Main Memory (Addresses 0&ndash;7)</h3>
+      <table class="mem-table">
+        <thead>
+          <tr>
+            <th>Address</th>
+            <th>Decimal</th>
+            <th>Hex</th>
+          </tr>
+        </thead>
+        <tbody id="mem-tbody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>Execution Log (RTL Micro-operations)</h3>
+      <div id="log-list" class="log-list">
+        <div class="log-entry">Simulator initialized. Select control signals and click <strong>Execute Step</strong>.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
