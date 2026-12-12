@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Datapath and Register Organization | Virtual Labs</title>
+  <link rel="stylesheet" href="css/vlabs-shell.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="vl-header">
+    <div class="vl-header-left">
+      <button id="menu-toggle" class="vl-menu-btn" aria-label="Toggle navigation">&#9776;</button>
+      <a href="#aim" class="vl-logo" onclick="navigateTo('aim'); return false;">
+        <img src="images/vlabs-color-small-moe.jpg" alt="Virtual Labs" class="vl-logo-img" />
+      </a>
+    </div>
+    <div class="vl-header-right">
+      <div class="vl-stars" title="4 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+      <button id="rate-me-btn" class="vl-btn-blue">Rate Me</button>
+      <button id="report-bug-btn" class="vl-btn-blue">Report a Bug</button>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav class="vl-breadcrumb" aria-label="Breadcrumb">
+    <a href="#aim" onclick="navigateTo('aim'); return false;">Computer Science and Engineering</a>
+    <span class="sep">&gt;</span>
+    <a href="#aim" onclick="navigateTo('aim'); return false;">Computer Organization and Architecture Virtual Lab</a>
+    <span class="sep">&gt;</span>
+    <a href="#aim" onclick="navigateTo('aim'); return false;">Experiments</a>
+  </nav>
+
+  <!-- Body: Sidebar + Main Content -->
+  <div class="vl-body">
+    <aside id="vl-sidebar" class="vl-sidebar">
+      <ul class="vl-nav-list" id="vl-nav-list">
+        <li class="vl-nav-item"><button class="vl-nav-link active" data-section="aim">Aim</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="theory">Theory</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="pretest">Pretest</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="procedure">Procedure</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="simulation">Simulation</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="posttest">Posttest</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="references">References</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="contributors">Contributors</button></li>
+        <li class="vl-nav-item"><button class="vl-nav-link" data-section="feedback">Feedback</button></li>
+      </ul>
+    </aside>
+
+    <main class="vl-main">
+      <h1 class="vl-exp-title">CPU Datapath and Register Organization</h1>
+      <div id="vl-content" class="vl-content">
+        <p>Loading experiment content...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dark Footer -->
+  <footer class="vl-footer">
+    <div class="vl-footer-grid">
+      <div class="vl-footer-col">
+        <h4>Community Links</h4>
+        <ul>
+          <li><a href="https://www.sakshat.ac.in/" target="_blank" rel="noopener noreferrer">Sakshat Portal</a></li>
+          <li><a href="https://www.vlab.co.in/" target="_blank" rel="noopener noreferrer">Outreach Portal</a></li>
+          <li><a href="https://www.vlab.co.in/faq" target="_blank" rel="noopener noreferrer">FAQ: Virtual Labs</a></li>
+        </ul>
+      </div>
+      <div class="vl-footer-col">
+        <h4>Contact Us</h4>
+        <ul>
+          <li>Phone: General Information: 011-26582050</li>
+          <li>Email: <a href="mailto:support@vlabs.ac.in">support@vlabs.ac.in</a></li>
+        </ul>
+      </div>
+      <div class="vl-footer-col">
+        <h4>Follow Us</h4>
+        <div class="vl-social-row">
+          <a class="vl-social-badge" style="background:#1da1f2;" href="https://twitter.com/TheVirtualLabs" target="_blank" rel="noopener noreferrer" aria-label="Twitter">X</a>
+          <a class="vl-social-badge" style="background:#3b5998;" href="https://www.facebook.com/Virtual-Labs-IIT-Delhi-301510159898929/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+          <a class="vl-social-badge" style="background:#ff0000;" href="https://www.youtube.com/user/virtualabs" target="_blank" rel="noopener noreferrer" aria-label="YouTube">&#9654;</a>
+          <a class="vl-social-badge" style="background:#0077b5;" href="https://www.linkedin.com/company/virtual-labs-iit-delhi/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+        </div>
+      </div>
+    </div>
+    <div class="vl-footer-bottom">
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL 3.0</a> &amp;
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons (CC BY-NC-SA 4.0)</a>
+    </div>
+  </footer>
+
+  <!-- Rate Me / Report Bug Modal -->
+  <div id="vl-modal-backdrop" class="vl-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="vl-modal">
+      <h3 id="vl-modal-title">Modal</h3>
+      <div id="vl-modal-body"></div>
+      <div style="margin-top:14px; text-align:right;">
+        <button id="vl-modal-close" class="vl-btn-blue">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vlabs-shell.js"></script>
+</body>
+</html>
