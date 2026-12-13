@@ -15,8 +15,8 @@
 
 4. **Select Control Signals for the Current Step:**
    Use the **Control Signals Panel** to toggle:
-   - **Bus Output (`*out`):** Select at most **one** output signal (e.g., `R0_out`, `R1_out`, `Zout`, `PC_out`, `MDR_out`).
-   - **Bus Input (`*in`):** Select one or more destination input signals (e.g., `Yin`, `Zin`, `R2_in`, `MARin`, `MDRin`, `IRin`, `PCin`).
+   - **Bus Output (out):** Select at most **one** output signal (e.g., `R0_out`, `R1_out`, `Zout`, `PC_out`, `MDR_out`).
+   - **Bus Input (in):** Select one or more destination input signals (e.g., `Yin`, `Zin`, `R2_in`, `MARin`, `MDRin`, `IRin`, `PCin`).
    - **ALU Operation:** Choose `PASS`, `ADD`, `SUB`, `AND`, `OR`, or `INC` when `Zin` is active.
    - **Memory Control:** Toggle `Read` (loads `M[MAR]` into `MDR`) or `Write` (stores `MDR` into `M[MAR]`).
 
