@@ -7,100 +7,348 @@
   <link rel="stylesheet" href="css/main.css" />
 </head>
 <body>
-  <div class="sim-header">
+  <!-- Header & Toolbar -->
+  <header class="sim-header">
     <h2>Single-Bus CPU Datapath Simulator</h2>
     <div class="sim-toolbar">
-      <label for="exercise-select"><strong>Mode / Exercise:</strong></label>
+      <label for="exercise-select"><strong>Exercise:</strong></label>
       <select id="exercise-select">
-        <option value="ex1">Exercise 1: Register Transfer (R2 &lt;- [R1])</option>
-        <option value="ex2">Exercise 2: ALU Addition (R2 &lt;- [R0] + [R1])</option>
-        <option value="ex3">Exercise 3: Memory Read (R3 &lt;- M[[PC]])</option>
-        <option value="free">Free Exploration Mode</option>
+        <option value="ex1">Exercise 1: Register Transfer (R2 &larr; R1)</option>
+        <option value="ex2">Exercise 2: ALU Addition (R2 &larr; R0 + R1)</option>
+        <option value="ex3">Exercise 3: Memory Read (R3 &larr; Mem[PC])</option>
+        <option value="ex4">Exercise 4: Instruction Fetch &amp; PC+1</option>
+        <option value="free">Free Exploration Mode (Editable)</option>
       </select>
-      <button id="exec-btn" class="btn">Execute Step</button>
-      <button id="clear-sig-btn" class="btn btn-secondary">Clear Signals</button>
-      <button id="reset-btn" class="btn btn-danger">Reset</button>
+
+      <label class="speed-wrap" for="speed-select" title="Adjust bus animation and Auto-Run speed">
+        <strong>Speed:</strong>
+        <select id="speed-select">
+          <option value="0.25">0.25&times; (Very Slow)</option>
+          <option value="0.5">0.5&times; (Slow)</option>
+          <option value="1" selected>1&times; (Normal)</option>
+          <option value="1.5">1.5&times;</option>
+          <option value="2">2&times; (Fast)</option>
+        </select>
+      </label>
+
+      <button id="hint-btn" class="btn btn-secondary" type="button">Hint</button>
+      <button id="autorun-btn" class="btn" type="button">Auto-Run</button>
+      <button id="reset-btn" class="btn btn-danger" type="button">Reset</button>
     </div>
+  </header>
+
+  <!-- Exercise Goal Banner -->
+  <div id="exercise-banner" class="exercise-banner">
+    <div>
+      <strong id="goal-title">Exercise 1:</strong>
+      <span id="goal-desc">Transfer the value of R1 into R2.</span>
+      <div id="goal-hint" class="goal-hint" hidden></div>
+    </div>
+    <span id="goal-status" class="goal-status">Step T0 &bull; In Progress</span>
   </div>
 
-  <div id="exercise-banner" class="exercise-banner"></div>
-  <div id="alert-box" class="alert-box" hidden></div>
-
+  <!-- Main Workspace: SVG Datapath + Controls -->
   <div class="sim-grid">
-    <!-- Left: CPU Datapath & Registers -->
-    <section class="panel">
-      <h3>CPU Registers &amp; Single Internal Bus</h3>
-      <div id="reg-grid-top" class="reg-grid"></div>
-
-      <div id="bus-bar" class="bus-bar">
-        Internal Bus: IDLE (No active output)
-      </div>
-
-      <div id="reg-grid-bottom" class="reg-grid"></div>
-
-      <div class="alu-box">
-        <span><strong>ALU:</strong> Y (<span id="alu-y-val">0</span>) &amp; Bus (<span id="alu-bus-val">-</span>)</span>
-        <span><strong>Op:</strong> <span id="alu-op-display">PASS</span></span>
-        <span><strong>Out &rarr; Z:</strong> <span id="alu-res-display">0</span></span>
-      </div>
-    </section>
-
-    <!-- Right: Control Signals -->
-    <section class="panel">
-      <h3>Control Signals (Micro-operation)</h3>
-
-      <div class="ctrl-group">
-        <div class="ctrl-group-title">Bus Output Signals (*out) &mdash; Select at most ONE</div>
-        <div id="out-signals" class="ctrl-pills"></div>
-      </div>
-
-      <div class="ctrl-group">
-        <div class="ctrl-group-title">Bus Input Signals (*in) &mdash; Select one or more</div>
-        <div id="in-signals" class="ctrl-pills"></div>
-      </div>
-
-      <div class="ctrl-group">
-        <div class="ctrl-group-title">ALU Operation</div>
-        <select id="alu-op-select" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
-          <option value="PASS">PASS (Z &lt;- Bus)</option>
-          <option value="ADD">ADD (Z &lt;- Y + Bus)</option>
-          <option value="SUB">SUB (Z &lt;- Y - Bus)</option>
-          <option value="AND">AND (Z &lt;- Y &amp; Bus)</option>
-          <option value="OR">OR (Z &lt;- Y | Bus)</option>
-          <option value="INC">INC (Z &lt;- Bus + 1)</option>
-        </select>
-      </div>
-
-      <div class="ctrl-group">
-        <div class="ctrl-group-title">Memory Control Signals</div>
-        <div class="ctrl-pills">
-          <label class="ctrl-pill"><input type="checkbox" id="sig-read" /> Read (MDR &lt;- M[MAR])</label>
-          <label class="ctrl-pill"><input type="checkbox" id="sig-write" /> Write (M[MAR] &lt;- MDR)</label>
+    <!-- Left: Interactive Single-Bus SVG Datapath -->
+    <section class="panel datapath-panel">
+      <div class="panel-head">
+        <h3>Interactive Datapath &amp; Bus Flow</h3>
+        <div class="legend">
+          <span><i class="dot dot-out"></i> Send (<code>_out</code>)</span>
+          <span><i class="dot dot-in"></i> Receive (<code>_in</code>)</span>
+          <span><i class="dot dot-alu"></i> ALU</span>
+          <span><i class="dot dot-err"></i> Conflict</span>
         </div>
       </div>
+
+      <div class="svg-wrap">
+        <svg id="datapath-svg" viewBox="0 0 860 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Single-bus CPU datapath">
+          <defs>
+            <marker id="arrow-neutral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+            <marker id="arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2088d8" />
+            </marker>
+            <marker id="arrow-alu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+            </marker>
+            <marker id="arrow-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+            </marker>
+          </defs>
+
+          <!-- Central Internal CPU Bus -->
+          <text x="420" y="18" text-anchor="middle" class="svg-bus-title">SINGLE INTERNAL CPU BUS</text>
+          <line id="bus-spine" x1="420" y1="28" x2="420" y2="478" class="bus-line" />
+
+          <!-- Main Memory -->
+          <g id="node-MEM" class="svg-mem-group">
+            <rect x="14" y="74" width="136" height="196" rx="8" class="mem-box" />
+            <text x="82" y="98" text-anchor="middle" class="reg-label">MAIN MEMORY</text>
+            <text x="82" y="114" text-anchor="middle" class="reg-sub">8 Words (0&ndash;7)</text>
+            <text id="mem-status-svg" x="82" y="152" text-anchor="middle" class="mem-state-text">IDLE</text>
+            <text id="mem-addr-svg" x="82" y="182" text-anchor="middle" class="reg-sub">MAR: 0</text>
+            <text id="mem-data-svg" x="82" y="204" text-anchor="middle" class="reg-sub">M[MAR]: 0</text>
+            <text x="82" y="246" text-anchor="middle" class="ctrl-hint">MEM_READ / WRITE</text>
+          </g>
+
+          <line id="wire-MAR-MEM" x1="205" y1="140" x2="154" y2="140" class="wire-static" marker-end="url(#arrow-neutral)" />
+          <text x="179" y="133" text-anchor="middle" class="wire-tag">Addr</text>
+          <line id="wire-MEM-MDR" x1="154" y1="214" x2="201" y2="214" class="wire-static" marker-start="url(#arrow-neutral)" marker-end="url(#arrow-neutral)" />
+          <text x="179" y="207" text-anchor="middle" class="wire-tag">Data</text>
+
+          <!-- Left Registers: PC, MAR, MDR, IR -->
+          <line id="wire-PC-out" x1="345" y1="58" x2="413" y2="58" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-PC-in" x1="418" y1="74" x2="351" y2="74" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="382" y="52" text-anchor="middle" class="ctrl-tag" id="tag-PC_out">PC_out</text>
+          <text x="382" y="88" text-anchor="middle" class="ctrl-tag" id="tag-PC_in">PC_in</text>
+          <g id="node-PC" class="reg-node">
+            <rect x="205" y="40" width="140" height="52" rx="7" class="reg-box" />
+            <text x="217" y="60" class="reg-label">PC</text>
+            <text x="333" y="60" text-anchor="end" class="reg-sub">Prog Counter</text>
+            <text id="val-PC" x="275" y="81" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-MAR-in" x1="418" y1="140" x2="351" y2="140" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="382" y="133" text-anchor="middle" class="ctrl-tag" id="tag-MAR_in">MAR_in</text>
+          <g id="node-MAR" class="reg-node">
+            <rect x="205" y="114" width="140" height="52" rx="7" class="reg-box" />
+            <text x="217" y="134" class="reg-label">MAR</text>
+            <text x="333" y="134" text-anchor="end" class="reg-sub">Mem Addr</text>
+            <text id="val-MAR" x="275" y="155" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-MDR-out" x1="345" y1="206" x2="413" y2="206" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-MDR-in" x1="418" y1="222" x2="351" y2="222" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="382" y="200" text-anchor="middle" class="ctrl-tag" id="tag-MDR_out">MDR_out</text>
+          <text x="382" y="236" text-anchor="middle" class="ctrl-tag" id="tag-MDR_in">MDR_in</text>
+          <g id="node-MDR" class="reg-node">
+            <rect x="205" y="188" width="140" height="52" rx="7" class="reg-box" />
+            <text x="217" y="208" class="reg-label">MDR</text>
+            <text x="333" y="208" text-anchor="end" class="reg-sub">Mem Data</text>
+            <text id="val-MDR" x="275" y="229" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-IR-in" x1="418" y1="288" x2="351" y2="288" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="382" y="281" text-anchor="middle" class="ctrl-tag" id="tag-IR_in">IR_in</text>
+          <g id="node-IR" class="reg-node">
+            <rect x="205" y="262" width="140" height="52" rx="7" class="reg-box" />
+            <text x="217" y="282" class="reg-label">IR</text>
+            <text x="333" y="282" text-anchor="end" class="reg-sub">Instruction</text>
+            <text id="val-IR" x="275" y="303" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <!-- Bus Readout -->
+          <g id="node-STATUS">
+            <rect x="205" y="340" width="140" height="84" rx="7" class="status-box" />
+            <text x="275" y="362" text-anchor="middle" class="reg-label">BUS &amp; STEP</text>
+            <text id="val-BUS" x="275" y="385" text-anchor="middle" class="bus-readout">Bus: IDLE</text>
+            <text id="val-STEP-SVG" x="275" y="408" text-anchor="middle" class="reg-sub">Step T0</text>
+          </g>
+
+          <!-- Right Registers: R0-R3 -->
+          <line id="wire-R0-out" x1="505" y1="58" x2="427" y2="58" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-R0-in" x1="422" y1="74" x2="499" y2="74" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="52" text-anchor="middle" class="ctrl-tag" id="tag-R0_out">R0_out</text>
+          <text x="464" y="88" text-anchor="middle" class="ctrl-tag" id="tag-R0_in">R0_in</text>
+          <g id="node-R0" class="reg-node">
+            <rect x="505" y="40" width="140" height="52" rx="7" class="reg-box" />
+            <text x="517" y="60" class="reg-label">R0</text>
+            <text x="633" y="60" text-anchor="end" class="reg-sub">GPR 0</text>
+            <text id="val-R0" x="575" y="81" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-R1-out" x1="505" y1="124" x2="427" y2="124" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-R1-in" x1="422" y1="140" x2="499" y2="140" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="118" text-anchor="middle" class="ctrl-tag" id="tag-R1_out">R1_out</text>
+          <text x="464" y="154" text-anchor="middle" class="ctrl-tag" id="tag-R1_in">R1_in</text>
+          <g id="node-R1" class="reg-node">
+            <rect x="505" y="106" width="140" height="52" rx="7" class="reg-box" />
+            <text x="517" y="126" class="reg-label">R1</text>
+            <text x="633" y="126" text-anchor="end" class="reg-sub">GPR 1</text>
+            <text id="val-R1" x="575" y="147" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-R2-out" x1="505" y1="190" x2="427" y2="190" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-R2-in" x1="422" y1="206" x2="499" y2="206" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="184" text-anchor="middle" class="ctrl-tag" id="tag-R2_out">R2_out</text>
+          <text x="464" y="220" text-anchor="middle" class="ctrl-tag" id="tag-R2_in">R2_in</text>
+          <g id="node-R2" class="reg-node">
+            <rect x="505" y="172" width="140" height="52" rx="7" class="reg-box" />
+            <text x="517" y="192" class="reg-label">R2</text>
+            <text x="633" y="192" text-anchor="end" class="reg-sub">GPR 2</text>
+            <text id="val-R2" x="575" y="213" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-R3-out" x1="505" y1="256" x2="427" y2="256" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-R3-in" x1="422" y1="272" x2="499" y2="272" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="250" text-anchor="middle" class="ctrl-tag" id="tag-R3_out">R3_out</text>
+          <text x="464" y="286" text-anchor="middle" class="ctrl-tag" id="tag-R3_in">R3_in</text>
+          <g id="node-R3" class="reg-node">
+            <rect x="505" y="238" width="140" height="52" rx="7" class="reg-box" />
+            <text x="517" y="258" class="reg-label">R3</text>
+            <text x="633" y="258" text-anchor="end" class="reg-sub">GPR 3</text>
+            <text id="val-R3" x="575" y="279" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <!-- Y, Mux A (+1), ALU, Z -->
+          <line id="wire-Y-in" x1="422" y1="342" x2="499" y2="342" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="335" text-anchor="middle" class="ctrl-tag" id="tag-Y_in">Y_in</text>
+          <g id="node-Y" class="reg-node">
+            <rect x="505" y="316" width="140" height="52" rx="7" class="reg-box temp-box" />
+            <text x="517" y="336" class="reg-label">Y</text>
+            <text x="633" y="336" text-anchor="end" class="reg-sub">Temp Input</text>
+            <text id="val-Y" x="575" y="357" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <line id="wire-Y-MUX" x1="645" y1="342" x2="682" y2="342" class="wire" marker-end="url(#arrow-neutral)" />
+          <line id="wire-CONST-MUX" x1="812" y1="342" x2="778" y2="342" class="wire" marker-end="url(#arrow-neutral)" />
+          <rect x="812" y="328" width="34" height="28" rx="6" class="const-box" />
+          <text x="829" y="346" text-anchor="middle" class="reg-label">+1</text>
+
+          <g id="node-MUX">
+            <polygon points="686,320 774,320 762,364 698,364" class="mux-box" />
+            <text x="730" y="341" text-anchor="middle" class="reg-label">MUX A</text>
+            <text id="val-MUX" x="730" y="356" text-anchor="middle" class="reg-sub">Sel: Y</text>
+          </g>
+
+          <path id="wire-MUX-ALU" d="M 730 364 L 730 382 L 774 382 L 774 401" class="wire" fill="none" marker-end="url(#arrow-neutral)" />
+          <path id="wire-BUS-ALU" d="M 422 396 L 708 396 L 708 401" class="wire" fill="none" marker-end="url(#arrow-neutral)" />
+          <text x="565" y="390" text-anchor="middle" class="ctrl-tag">Bus &rarr; ALU B</text>
+
+          <g id="node-ALU">
+            <polygon points="676,406 728,406 741,424 754,406 806,406 780,464 702,464" class="alu-box" />
+            <text x="741" y="438" text-anchor="middle" class="alu-title">ALU</text>
+            <text id="val-ALU-OP" x="741" y="454" text-anchor="middle" class="alu-op-text">NONE</text>
+          </g>
+
+          <path id="wire-ALU-Z" d="M 741 464 L 741 492 L 575 492 L 575 480" class="wire" fill="none" marker-end="url(#arrow-neutral)" />
+          <line id="wire-Z-out" x1="505" y1="450" x2="427" y2="450" class="wire" marker-end="url(#arrow-neutral)" />
+          <text x="464" y="443" text-anchor="middle" class="ctrl-tag" id="tag-Z_out">Z_out</text>
+          <text x="665" y="486" text-anchor="middle" class="ctrl-tag" id="tag-Z_in">Z_in</text>
+
+          <g id="node-Z" class="reg-node">
+            <rect x="505" y="424" width="140" height="52" rx="7" class="reg-box temp-box" />
+            <text x="517" y="444" class="reg-label">Z</text>
+            <text x="633" y="444" text-anchor="end" class="reg-sub">ALU Latch</text>
+            <text id="val-Z" x="575" y="465" text-anchor="middle" class="reg-val">0 (0x00)</text>
+          </g>
+
+          <!-- Animated Data Packet -->
+          <g id="bus-packet" class="bus-packet hidden">
+            <rect x="-32" y="-12" width="64" height="24" rx="12" class="packet-pill" />
+            <text id="bus-packet-text" x="0" y="4" text-anchor="middle" class="packet-text">0</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Right: Manual Control Signals & Step Explainer -->
+    <section class="panel controls-panel">
+      <div class="panel-head">
+        <h3>Control Signals (<span id="next-step-label">Step T1</span>)</h3>
+        <button id="clear-sig-btn" class="btn btn-sm btn-secondary" type="button">Clear</button>
+      </div>
+
+      <!-- Status / Illegal Signal Alert -->
+      <div id="alert-box" class="alert-box idle">
+        Toggle control signals below to compose Step T1.
+      </div>
+
+      <!-- Plain-English Step Explainer (What & Why at every movement step) -->
+      <div id="step-explainer" class="step-explainer">
+        <div class="explainer-title">Why This Step &amp; Its Use</div>
+        <div id="step-explainer-body" class="explainer-body"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">1. Send onto Bus (<code>*_out</code>) &mdash; max 1</div>
+        <div class="ctrl-pills">
+          <button class="sig-btn" data-sig="PC_out" type="button">PC_out</button>
+          <button class="sig-btn" data-sig="MDR_out" type="button">MDR_out</button>
+          <button class="sig-btn" data-sig="Z_out" type="button">Z_out</button>
+          <button class="sig-btn" data-sig="R0_out" type="button">R0_out</button>
+          <button class="sig-btn" data-sig="R1_out" type="button">R1_out</button>
+          <button class="sig-btn" data-sig="R2_out" type="button">R2_out</button>
+          <button class="sig-btn" data-sig="R3_out" type="button">R3_out</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">2. Receive from Bus / ALU (<code>*_in</code>)</div>
+        <div class="ctrl-pills">
+          <button class="sig-btn" data-sig="PC_in" type="button">PC_in</button>
+          <button class="sig-btn" data-sig="MAR_in" type="button">MAR_in</button>
+          <button class="sig-btn" data-sig="MDR_in" type="button">MDR_in</button>
+          <button class="sig-btn" data-sig="IR_in" type="button">IR_in</button>
+          <button class="sig-btn" data-sig="Y_in" type="button">Y_in</button>
+          <button class="sig-btn" data-sig="Z_in" type="button">Z_in</button>
+          <button class="sig-btn" data-sig="R0_in" type="button">R0_in</button>
+          <button class="sig-btn" data-sig="R1_in" type="button">R1_in</button>
+          <button class="sig-btn" data-sig="R2_in" type="button">R2_in</button>
+          <button class="sig-btn" data-sig="R3_in" type="button">R3_in</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group alu-row">
+        <label class="ctrl-field">
+          <span>3. ALU Operation</span>
+          <select id="alu-op-select">
+            <option value="NONE">NONE (Off)</option>
+            <option value="ADD">ADD (A + Bus)</option>
+            <option value="SUB">SUB (A - Bus)</option>
+            <option value="AND">AND (A &amp; Bus)</option>
+            <option value="OR">OR (A | Bus)</option>
+            <option value="PASS">PASS (Bus)</option>
+          </select>
+        </label>
+        <label class="ctrl-field">
+          <span>Mux A Input</span>
+          <select id="mux-a-select">
+            <option value="Y">Register Y</option>
+            <option value="CONST_1">Constant +1</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-group-title">4. Memory Control</div>
+        <div class="ctrl-pills mem-pills">
+          <button class="sig-btn" data-sig="MEM_READ" type="button">Read (MDR &larr; M[MAR])</button>
+          <button class="sig-btn" data-sig="MEM_WRITE" type="button">Write (M[MAR] &larr; MDR)</button>
+        </div>
+      </div>
+
+      <div class="exec-row">
+        <button id="exec-btn" class="btn btn-exec" type="button">&#9654; Execute Step</button>
+        <button id="undo-btn" class="btn btn-secondary" type="button">&#8630; Undo</button>
+      </div>
     </section>
   </div>
 
-  <!-- Bottom: Memory & Execution Log -->
+  <!-- Bottom: Memory & Step-by-Step Movement Log -->
   <div class="bottom-grid">
     <section class="panel">
-      <h3>Main Memory (Addresses 0&ndash;7)</h3>
+      <div class="panel-head">
+        <h3>Main Memory (Addresses 0&ndash;7)</h3>
+        <span id="edit-note" class="small-note">Switch to Free Mode to edit values</span>
+      </div>
       <table class="mem-table">
         <thead>
-          <tr>
-            <th>Address</th>
-            <th>Decimal</th>
-            <th>Hex</th>
-          </tr>
+          <tr><th>Addr</th><th>Dec</th><th>Hex</th></tr>
         </thead>
         <tbody id="mem-tbody"></tbody>
       </table>
     </section>
 
     <section class="panel">
-      <h3>Execution Log (RTL Micro-operations)</h3>
+      <h3>Step-by-Step Movement Log (What &amp; Why)</h3>
       <div id="log-list" class="log-list">
-        <div class="log-entry">Simulator initialized. Select control signals and click <strong>Execute Step</strong>.</div>
+        <div class="log-entry">Simulator ready. Toggle control signals and click <strong>Execute Step</strong>, or click <strong>Auto-Run</strong>.</div>
       </div>
     </section>
   </div>
