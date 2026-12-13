@@ -41,6 +41,8 @@
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     // Italic
     out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    // Images (must run before links)
+    out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="vl-theory-img" />');
     // Links
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
     return out;
@@ -155,6 +157,14 @@
         if (inOl) { html += "</ol>"; inOl = false; }
         if (!inUl) { html += "<ul>"; inUl = true; }
         html += `<li>${formatInline(ulMatch[1])}</li>`;
+        continue;
+      }
+
+      // Standalone image line
+      const imgMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (imgMatch) {
+        closeLists();
+        html += `<figure class="vl-figure"><img src="${escapeHtml(imgMatch[2])}" alt="${escapeHtml(imgMatch[1])}" class="vl-theory-img" /><figcaption>${escapeHtml(imgMatch[1])}</figcaption></figure>`;
         continue;
       }
 
@@ -389,9 +399,60 @@
     modalBackdrop.classList.remove("open");
   });
 
+  // Interactive Star Rating & Rate Me Modal Sync
+  let currentRating = 4;
+  try {
+    const saved = parseInt(localStorage.getItem("vl_exp_rating"), 10);
+    if (saved >= 1 && saved <= 5) currentRating = saved;
+  } catch (_) {}
+
+  function paintStarGroup(group, value) {
+    if (!group) return;
+    group.querySelectorAll(".vl-star-btn").forEach((btn) => {
+      const r = Number(btn.dataset.rate);
+      const on = r <= value;
+      btn.textContent = on ? "\u2605" : "\u2606";
+      btn.classList.toggle("filled", on);
+    });
+  }
+
+  function applyRating(value) {
+    currentRating = value;
+    try { localStorage.setItem("vl_exp_rating", String(value)); } catch (_) {}
+    const headerStars = document.getElementById("vl-header-stars");
+    if (headerStars) {
+      paintStarGroup(headerStars, currentRating);
+      headerStars.setAttribute("title", `${currentRating} out of 5 stars (click to rate)`);
+    }
+    const modalStars = document.getElementById("modal-stars");
+    if (modalStars) paintStarGroup(modalStars, currentRating);
+    const modalSel = document.getElementById("modal-rate-select");
+    if (modalSel) modalSel.value = String(currentRating);
+  }
+
+  function bindStarGroup(group) {
+    if (!group) return;
+    paintStarGroup(group, currentRating);
+    group.querySelectorAll(".vl-star-btn").forEach((btn) => {
+      const val = Number(btn.dataset.rate);
+      btn.addEventListener("mouseenter", () => paintStarGroup(group, val));
+      btn.addEventListener("click", () => applyRating(val));
+    });
+    group.addEventListener("mouseleave", () => paintStarGroup(group, currentRating));
+  }
+
+  bindStarGroup(document.getElementById("vl-header-stars"));
+
   document.getElementById("rate-me-btn").addEventListener("click", () => {
     openModal("Rate This Experiment", `
       <p>How would you rate <strong>CPU Datapath and Register Organization</strong>?</p>
+      <div id="modal-stars" class="vl-stars" style="margin-bottom:10px;" role="radiogroup" aria-label="Select rating">
+        <button type="button" class="vl-star-btn" data-rate="1" aria-label="Rate 1 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn" data-rate="2" aria-label="Rate 2 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn" data-rate="3" aria-label="Rate 3 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn" data-rate="4" aria-label="Rate 4 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn" data-rate="5" aria-label="Rate 5 out of 5">&#9733;</button>
+      </div>
       <select id="modal-rate-select" style="width:100%;padding:8px;margin-bottom:10px;">
         <option value="5">5 Stars - Excellent</option>
         <option value="4">4 Stars - Very Good</option>
@@ -399,8 +460,17 @@
         <option value="2">2 Stars - Fair</option>
         <option value="1">1 Star - Poor</option>
       </select>
-      <button class="vl-btn-blue" onclick="document.getElementById('vl-modal-body').innerHTML='<p>Thank you for your rating!</p>';">Submit Rating</button>
+      <button id="modal-rate-submit" class="vl-btn-blue" type="button">Submit Rating</button>
     `);
+    const modalStars = document.getElementById("modal-stars");
+    const modalSel = document.getElementById("modal-rate-select");
+    modalSel.value = String(currentRating);
+    bindStarGroup(modalStars);
+    modalSel.addEventListener("change", () => applyRating(Number(modalSel.value)));
+    document.getElementById("modal-rate-submit").addEventListener("click", () => {
+      applyRating(Number(modalSel.value));
+      modalBody.innerHTML = `<p>Thank you for your ${currentRating}-star rating!</p>`;
+    });
   });
 
   document.getElementById("report-bug-btn").addEventListener("click", () => {

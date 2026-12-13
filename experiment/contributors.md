@@ -9,4 +9,4 @@
 | SNo. | Name | Email | Institute | ID |
 | :---: | :---: | :---: | :---: | :---: |
 | 1 | Anmol Shukla | shuklaan2005@gmail.com | Dayalbagh Educational Institute | 2301471 |
-| 2 | Yuvraj Jain  |  | Dayalbagh Educational Institute | 2301414 |
+| 2 | Yuvraj Jain  | yuvraj23jain@gmail.com | Dayalbagh Educational Institute | 2301414 |

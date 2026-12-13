@@ -8,25 +8,7 @@ The **Central Processing Unit (CPU)** executes instructions by moving data betwe
 
 In a **single-bus CPU organization**, all registers and the ALU are connected through **one shared internal data bus**:
 
-```
-   +------+   +------+   +------+   +------+
-   |  PC  |   | MAR  |   | MDR  |   |  IR  |
-   +--+---+   +--+---+   +--+---+   +--+---+
-      |          |          |          |
-======+==========+==========+==========+======  <-- Single Internal Bus
-      |          |          |          |
-   +--+---+   +--+---+   +--+---+   +--+---+
-   |  R0  |   |  R1  |   |  R2  |   |  Y   |
-   +------+   +------+   +--+---+   +--+---+
-                            |          |
-                            |     +----+----+
-                            |     |   ALU   |
-                            |     +----+----+
-                            |          |
-                            |     +----+----+
-                            +-----|    Z    |
-                                  +---------+
-```
+![Single-Bus CPU Datapath & Register Organization Diagram](images/single-bus-datapath.svg)
 
 **Key Rule of a Single Bus:**
 - At any given clock cycle (control step), **at most ONE register** (or `Z`) may place its value onto the bus (`*out` signal).

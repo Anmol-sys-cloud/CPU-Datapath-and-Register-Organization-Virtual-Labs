@@ -16,7 +16,13 @@
       </a>
     </div>
     <div class="vl-header-right">
-      <div class="vl-stars" title="4 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+      <div id="vl-header-stars" class="vl-stars" role="radiogroup" aria-label="Rate this experiment" title="4 out of 5 stars (click to rate)">
+        <button type="button" class="vl-star-btn filled" data-rate="1" aria-label="Rate 1 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn filled" data-rate="2" aria-label="Rate 2 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn filled" data-rate="3" aria-label="Rate 3 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn filled" data-rate="4" aria-label="Rate 4 out of 5">&#9733;</button>
+        <button type="button" class="vl-star-btn" data-rate="5" aria-label="Rate 5 out of 5">&#9734;</button>
+      </div>
       <button id="rate-me-btn" class="vl-btn-blue">Rate Me</button>
       <button id="report-bug-btn" class="vl-btn-blue">Report a Bug</button>
     </div>
